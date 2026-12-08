@@ -53,7 +53,8 @@
 ## 6. Таблица `order_items` (Позиции заказов)
 Промежуточная таблица для связи M:N между заказами и услугами.
 | Имя столбца  | Тип данных     | Ограничения                                                        | Описание |
-| `order_id`   | `BIGINT`       | FK (orders.order_id) ON DELETE CASCADE, PRIMARY KEY (часть 1)      |Заказ |
-| `service_id` | `BIGINT`       | FK (services.service_id) ON DELETE RESTRICT, PRIMARY KEY (часть 2) | Оказываемая услуга |
-| `quantity`   | `INT`          | DEFAULT 1, CHECK (quantity > 0)                                    | Количество оказанных услуг |
+| :----------- | :------------  | :----------------------------------------------------------------- | :---------------------------------------- |
+| `order_id`   | `BIGINT`       | FK (orders.order_id) ON DELETE CASCADE, PRIMARY KEY (часть 1)      | Заказ                                     |
+| `service_id` | `BIGINT`       | FK (services.service_id) ON DELETE RESTRICT, PRIMARY KEY (часть 2) | Оказываемая услуга                        |
+| `quantity`   | `INT`          | DEFAULT 1, CHECK (quantity > 0)                                    | Количество оказанных услуг                |
 | `price`      | `NUMERIC(10,2)`| NOT NULL, CHECK (price >= 0)                                       | Фиксированная стоимость на момент заказа  |
