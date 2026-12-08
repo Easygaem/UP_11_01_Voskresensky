@@ -40,20 +40,20 @@
 ---
 ## 5. Таблица `orders` (Заказы)
 Информация о заказах на ремонт устройств.
-| Имя столбца               | Тип данных    | Ограничения |Описание |
-| :--------- | :---------- | :-----------:|
-| `order_id` | `BIGSERIAL`  | PRIMARYKEY  | Уникальный идентификатор заказа |
-| `device_id`| `BIGINT`     | FK (devices.device_id) ON DELETE RESTRICT, NOT NULL | Обслуживаемое устройство |
-| `employee_id`  | `BIGINT` | FK (employees.employee_id) ON DELETE SET NULL | Ответственный сотрудник|
-| `status`  | `VARCHAR(20)` | DEFAULT 'accepted', CHECK (status IN ('accepted', 'in_progress', 'completed', 'canceled')) | Статус заказа|
-| `created_at`  | `TIMESTAMPTZ` | DEFAULT CURRENT_TIMESTAMP, NOT NULL  | Дата и время приёма заказа |
-| `planned_completion_date`| `DATE` | NULL  | Планируемая дата |
+| Имя столбца              | Тип данных    | Ограничения |Описание |
+| :----------------------- | :-----------  | :----------------------------------------------------------------------------------------- | :----------------------------- |
+| `order_id`               | `BIGSERIAL`   | PRIMARYKEY                                                                                 | Уникальный идентификатор заказа|
+| `device_id`              | `BIGINT`      | FK (devices.device_id) ON DELETE RESTRICT, NOT NULL                                        | Обслуживаемое устройство       |
+| `employee_id`            | `BIGINT`      | FK (employees.employee_id) ON DELETE SET NULL                                              | Ответственный сотрудник        |
+| `status`                 | `VARCHAR(20)` | DEFAULT 'accepted', CHECK (status IN ('accepted', 'in_progress', 'completed', 'canceled')) | Статус заказа                  |
+| `created_at`             | `TIMESTAMPTZ` | DEFAULT CURRENT_TIMESTAMP, NOT NULL                                                        | Дата и время приёма заказа     |
+| `planned_completion_date`| `DATE`        | NULL  | Планируемая дата |
 | `actual_completion_date` | `TIMESTAMPTZ` | NULL | Фактическая дата завершения |
 ---
 ## 6. Таблица `order_items` (Позиции заказов)
 Промежуточная таблица для связи M:N между заказами и услугами.
-| Имя столбца  | Тип данных  | Ограничения  | Описание                                  
-| `order_id`   | `BIGINT` | FK (orders.order_id) ON DELETE CASCADE, PRIMARY KEY (часть 1) |Заказ |
-| `service_id` | `BIGINT`  | FK (services.service_id) ON DELETE RESTRICT, PRIMARY KEY (часть 2) | Оказываемая услуга |
-| `quantity`   | `INT` | DEFAULT 1, CHECK (quantity > 0) | Количество оказанных услуг |
-| `price`      | `NUMERIC(10,2)`| NOT NULL, CHECK (price >= 0) | Фиксированная стоимость на момент заказа  |
+| Имя столбца  | Тип данных     | Ограничения                                                        | Описание |
+| `order_id`   | `BIGINT`       | FK (orders.order_id) ON DELETE CASCADE, PRIMARY KEY (часть 1)      |Заказ |
+| `service_id` | `BIGINT`       | FK (services.service_id) ON DELETE RESTRICT, PRIMARY KEY (часть 2) | Оказываемая услуга |
+| `quantity`   | `INT`          | DEFAULT 1, CHECK (quantity > 0)                                    | Количество оказанных услуг |
+| `price`      | `NUMERIC(10,2)`| NOT NULL, CHECK (price >= 0)                                       | Фиксированная стоимость на момент заказа  |
