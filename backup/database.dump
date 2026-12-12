@@ -1,0 +1,8 @@
+# 1. создание резервной копии (дампа) базы данных
+pg_dump -U postgres -d service_center_db -F c -b -v -f backup/database.dump
+
+# 2. создание тестовой базы для проверки восстановления
+psql -U postgres -c "CREATE DATABASE service_center_test;"
+
+# 3. восстановление дампа в новую пустую базу данных
+pg_restore -U postgres -d service_center_test -v backup/database.dump
