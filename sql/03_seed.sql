@@ -1,6 +1,6 @@
 SET search_path TO service_schema, public;
 
--- Клиенты 
+-- клиенты
 INSERT INTO service_schema.clients (full_name, phone, email) VALUES
 ('Иванов Иван Иванович', '+79120000001', 'ivanov@example.com'),
 ('Петров Петр Петрович', '+79120000002', 'petrov@example.com'),
@@ -23,7 +23,7 @@ INSERT INTO service_schema.clients (full_name, phone, email) VALUES
 ('Степанов Вадим Игоревич', '+79120000019', 'stepanov@example.com'),
 ('Клиент Без Заказов', '+79120000020', 'noorders@example.com');
 
--- Устройства
+-- устройства
 INSERT INTO service_schema.devices (client_id, device_type, brand, model, serial_number) VALUES
 (1, 'Смартфон', 'Apple', 'iPhone 13', 'SN-IP13-001'),
 (1, 'Ноутбук', 'Apple', 'MacBook Pro 16', 'SN-MBP16-002'),
@@ -56,7 +56,7 @@ INSERT INTO service_schema.devices (client_id, device_type, brand, model, serial
 (17, 'Планшет', 'Apple', 'iPad Pro 11', 'SN-IPPRO-029'),
 (19, 'Смартфон', 'Nothing', 'Phone 1', 'SN-NP1-030');
 
--- Сотрудники
+-- сотрудники
 INSERT INTO service_schema.employees (full_name, position, phone) VALUES
 ('Свинцицкий Алексей Васильевич', 'Преподаватель/Старший мастер', '+79001110001'),
 ('Петренко Игорь Николаевич', 'Мастер по ремонту ПК', '+79001110002'),
@@ -64,7 +64,7 @@ INSERT INTO service_schema.employees (full_name, position, phone) VALUES
 ('Ковалева Анна Андреевна', 'Приемщик заказов', '+79001110004'),
 ('Сотрудник Без Заказов', 'Стажер', '+79001110005');
 
--- Каталог услуг
+-- каталог услуг
 INSERT INTO service_schema.services (title, price) VALUES
 ('Диагностика устройства', 500.00),
 ('Замена дисплейного модуля', 4500.00),
@@ -77,7 +77,7 @@ INSERT INTO service_schema.services (title, price) VALUES
 ('Замена клавиатуры ноутбука', 2200.00),
 ('Ультразвуковая чистка после залития', 3000.00);
 
--- Заказы
+-- заказы
 INSERT INTO service_schema.orders (device_id, employee_id, status, created_at, planned_completion_date, actual_completion_date)
 SELECT 
     (i % 30) + 1,
@@ -90,23 +90,26 @@ SELECT
     END,
     TIMESTAMPTZ '2026-11-01 10:00:00+05' + (i || ' days')::interval,
     DATE '2026-11-05' + (i || ' days')::interval,
-    CASE WHEN i <= 20 THEN TIMESTAMPTZ '2026-11-04 15:00:00+05' + (i || ' days')::interval ELSE NULL END
+    CASE 
+        WHEN i <= 20 THEN TIMESTAMPTZ '2026-11-04 15:00:00+05' + (i || ' days')::interval 
+        ELSE NULL 
+    END
 FROM generate_series(1, 50) AS i;
 
--- Позиции заказов
+-- позиции заказов
 INSERT INTO service_schema.order_items (order_id, service_id, quantity, price)
 SELECT 
     o.order_id,
-    s.service_id,
+    s1.service_id,
     1,
-    s.price
+    s1.price
 FROM service_schema.orders o
-JOIN service_schema.services s ON s.service_id = ((o.order_id * 3 + 1) % 10) + 1
+JOIN service_schema.services s1 ON s1.service_id = ((o.order_id - 1) % 10) + 1
 UNION ALL
 SELECT 
     o.order_id,
-    s.service_id,
+    s2.service_id,
     1,
-    s.price
+    s2.price
 FROM service_schema.orders o
-JOIN service_schema.services s ON s.service_id = ((o.order_id * 7 + 3) % 10) + 1;
+JOIN service_schema.services s2 ON s2.service_id = (o.order_id % 10) + 1;

@@ -1,41 +1,30 @@
 SET search_path TO service_schema, public;
 
-BEGIN;
+DROP ROLE IF EXISTS service_operator;
+DROP ROLE IF EXISTS service_viewer;
 
-INSERT INTO service_schema.orders (device_id, employee_id, status, planned_completion_date)
-VALUES (1, 1, 'accepted', CURRENT_DATE + INTERVAL '3 days')
-RETURNING order_id;
+CREATE ROLE service_operator WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+CREATE ROLE service_viewer WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
 
-INSERT INTO service_schema.order_items (order_id, service_id, quantity, price)
-VALUES 
-    (currval('service_schema.orders_order_id_seq'), 1, 1, 500.00),
-    (currval('service_schema.orders_order_id_seq'), 3, 1, 2500.00);
+-- отзыв публичных прав
+REVOKE ALL ON SCHEMA service_schema FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA service_schema FROM PUBLIC;
 
-COMMIT;
+-- настройка прав роли Наблюдатель (только чтение)
+GRANT CONNECT ON DATABASE service_center_db TO service_viewer;
+GRANT USAGE ON SCHEMA service_schema TO service_viewer;
+GRANT SELECT ON ALL TABLES IN SCHEMA service_schema TO service_viewer;
 
-UPDATE service_schema.orders
-SET status = 'completed',
-    actual_completion_date = CURRENT_TIMESTAMP
-WHERE order_id = 51;
+-- настройка прав роли Оператор
+GRANT CONNECT ON DATABASE service_center_db TO service_operator;
+GRANT USAGE ON SCHEMA service_schema TO service_operator;
+GRANT SELECT ON ALL TABLES IN SCHEMA service_schema TO service_operator;
 
-BEGIN;
+-- разрешено добавлять и изменять ТОЛЬКО заказы и позиции заказов
+GRANT INSERT, UPDATE ON TABLE 
+    service_schema.orders, 
+    service_schema.order_items 
+TO service_operator;
 
-DELETE FROM service_schema.order_items 
-WHERE order_id = 51;
-
-DELETE FROM service_schema.orders 
-WHERE order_id = 51;
-
-COMMIT;
-
-BEGIN;
-
-UPDATE service_schema.services
-SET price = price * 2
-WHERE service_id = 1;
-
-ROLLBACK;
-
-SELECT service_id, title, price 
-FROM service_schema.services 
-WHERE service_id = 1;
+-- доступ к последовательностям для генерации order_id
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA service_schema TO service_operator;
